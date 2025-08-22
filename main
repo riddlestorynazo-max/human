@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人物チェッカー</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Noto+Sans+JP:wght@400;700&display=swap');
+
+* { box-sizing: border-box; margin:0; padding:0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: linear-gradient(135deg,#1f1c2c,#928dab);
+  display:flex; justify-content:center; align-items:flex-start;
+  min-height:100vh; padding:20px; color:#333;
+}
+
+.checker-container {
+  background: rgba(255,255,255,0.95);
+  padding: 25px;
+  border-radius: 15px;
+  width: 100%; max-width: 420px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+  animation: fadeIn 1s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {opacity:0; transform: translateY(-10px);}
+  to {opacity:1; transform: translateY(0);}
+}
+
+h1 {
+  text-align: center;
+  font-family: 'Orbitron', sans-serif;
+  color:#5f27cd;
+  font-size:26px;
+  margin-bottom:20px;
+}
+
+label { display:block; margin-top:15px; font-weight:600; }
+
+select,input {
+  width:100%; padding:12px; margin-top:6px;
+  border-radius:8px; border:1px solid #ccc;
+  font-size:16px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+select:focus,input:focus {
+  outline:none; border-color:#5f27cd;
+  box-shadow:0 0 8px rgba(95,39,205,0.6);
+  transform: scale(1.02);
+}
+
+#school-suggestions {
+  border:1px solid #ccc; background:#fff;
+  max-height:150px; overflow-y:auto;
+  display:none; margin-top:5px; border-radius:6px;
+  position:relative; z-index:10;
+}
+
+#school-suggestions div {
+  padding:10px; cursor:pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+#school-suggestions div:hover {
+  background:#5f27cd; color:#fff;
+  transform: scale(1.03);
+}
+
+button {
+  margin-top:20px; width:100%; padding:14px;
+  background:#5f27cd; color:#fff; border:none;
+  border-radius:10px; font-size:18px; font-weight:700;
+  cursor:pointer; box-shadow:0 0 15px rgba(95,39,205,0.5);
+}
+
+button:hover { background:#341f97; transform: scale(1.05); }
+
+#results { margin-top:20px; display:grid; gap:10px; }
+
+.result-card {
+  background:#fff; padding:12px; border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.2); cursor:pointer;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.5s;
+}
+
+.result-card:hover { transform: scale(1.02); box-shadow:0 6px 14px rgba(0,0,0,0.3); }
+
+.single-result { 
+  animation: highlight 1s infinite alternate;
+}
+
+@keyframes highlight {
+  from {background:#fff;}
+  to {background:#f7ff7f;}
+}
+
+#error-message { color:red; margin-top:10px; font-weight:bold; }
+
+#modal {
+  display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+  background: rgba(0,0,0,0.7); justify-content:center; align-items:center;
+  z-index:50;
+}
+
+#modal-content {
+  background:#fff; padding:25px; border-radius:12px; max-width:90%;
+  box-shadow:0 6px 20px rgba(0,0,0,0.4);
+}
+
+#modal-close {
+  float:right; cursor:pointer; font-weight:bold; font-size:20px; margin-top:-10px;
+}
+
+.modal-item { margin-bottom:10px; font-size:16px; }
+.modal-item strong { color:#5f27cd; }
+
+@media(max-width:480px){
+  h1{font-size:22px;}
+  select,input{font-size:15px; padding:10px;}
+  button{font-size:16px; padding:12px;}
+}
+</style>
+</head>
+<body>
+
+<div class="checker-container">
+<h1>人物チェッカー</h1>
+
+<label>都道府県
+  <select id="prefecture">
+    <option value="">選択してください</option>
+    <option>北海道</option><option>青森県</option><option>岩手県</option><option>宮城県</option>
+    <option>秋田県</option><option>山形県</option><option>福島県</option><option>茨城県</option>
+    <option>栃木県</option><option>群馬県</option><option>埼玉県</option><option>千葉県</option>
+    <option>東京都</option><option>神奈川県</option><option>新潟県</option><option>富山県</option>
+    <option>石川県</option><option>福井県</option><option>山梨県</option><option>長野県</option>
+    <option>岐阜県</option><option>静岡県</option><option>愛知県</option><option>三重県</option>
+    <option>滋賀県</option><option>京都府</option><option>大阪府</option><option>兵庫県</option>
+    <option>奈良県</option><option>和歌山県</option><option>鳥取県</option><option>島根県</option>
+    <option>岡山県</option><option>広島県</option><option>山口県</option><option>徳島県</option>
+    <option>香川県</option><option>愛媛県</option><option>高知県</option><option>福岡県</option>
+    <option>佐賀県</option><option>長崎県</option><option>熊本県</option><option>大分県</option>
+    <option>宮崎県</option><option>鹿児島県</option><option>沖縄県</option>
+  </select>
+</label>
+
+<label>趣味
+  <select id="hobby">
+    <option value="">選択してください</option>
+    <option>読書</option><option>ゲーム</option><option>映画鑑賞</option>
+    <option>スポーツ</option><option>旅行</option><option>音楽鑑賞</option>
+    <option>料理</option><option>写真</option><option>手芸</option>
+    <option>アニメ鑑賞</option><option>釣り</option><option>登山</option><option>ドライブ</option><option>ダンス</option>
+    <option>ボードゲーム</option>
+  </select>
+</label>
+
+<label>職業
+  <select id="job">
+    <option value="">選択してください</option>
+    <option>謎解きクリエイター</option>
+    <option>教師</option>
+    <option>医師</option>
+    <option>デザイナー</option>
+    <option>作家</option>
+    <option>経営者</option>
+    <option>研究者</option>
+    <option>学生</option>
+    <option>無職</option>
+    <option>会社員</option>
+    <option>プログラマー</option>
+    <option>警察・捜査員</option>
+    <option>起業家</option>
+  </select>
+</label>
+
+<label>頭髪の色
+  <select id="hair">
+    <option value="">選択してください</option>
+    <option>黒</option>
+    <option>銀</option>
+    <option>金</option>
+    <option>白</option>
+    <option>赤</option>
+  </select>
+</label>
+
+<label>出身小学校
+  <input type="text" id="school" placeholder="ひらがなで入力">
+  <div id="school-suggestions"></div>
+</label>
+
+<button onclick="checkPerson()">検索</button>
+<div id="error-message"></div>
+<div id="results"></div>
+</div>
+
+<!-- モーダル -->
+<div id="modal">
+  <div id="modal-content">
+    <span id="modal-close" onclick="closeModal()">×</span>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const schools = ["あさひ小学校","あおぞら小学校","あけぼの小学校","いずみ小学校","いちょう小学校","かえで小学校","ひさひ小学校"];
+
+const people = [
+  {name:"田中謎", prefecture:"東京都", hobby:"読書", job:"プログラマー", school:"あさひ小学校", hair:"赤"},
+  {name:"橋本純三", prefecture:"東京都", hobby:"読書", job:"プログラマー", school:"あさひ小学校", hair:"赤"},
+  {name:"佐藤佐藤", prefecture:"東京都", hobby:"読書", job:"プログラマー", school:"あさひ小学校", hair:"赤"},
+　{name:"加藤純三", prefecture:"東京都", hobby:"読書", job:"プログラマー", school:"ひさひ小学校", hair:"赤"},
+  {name:"田中花子", prefecture:"大阪府", hobby:"ゲーム", job:"教師", school:"あおぞら小学校", hair:"茶"},
+  {name:"高橋健", prefecture:"福岡県", hobby:"映画鑑賞", job:"医師", school:"あけぼの小学校", hair:"金"},
+  {name:"鈴木明", prefecture:"愛知県", hobby:"スポーツ", job:"デザイナー", school:"いずみ小学校", hair:"黒"},
+  {name:"佐藤高尾", prefecture:"東京都", hobby:"スポーツ", job:"警察・捜査員", school:"かえで小学校", hair:"黒"}
+];
+
+const schoolInput = document.getElementById('school');
+const suggestionBox = document.getElementById('school-suggestions');
+schoolInput.addEventListener('input', () => {
+  const val = schoolInput.value;
+  suggestionBox.innerHTML = '';
+  if(val.length>=1){
+    const filtered = schools.filter(s => s.startsWith(val));
+    filtered.forEach(s => {
+      const div = document.createElement('div');
+      div.textContent = s;
+      div.onclick = ()=>{ schoolInput.value=s; suggestionBox.style.display='none'; }
+      suggestionBox.appendChild(div);
+    });
+    suggestionBox.style.display = filtered.length>0 ? 'block':'none';
+  } else { suggestionBox.style.display='none'; }
+});
+
+function checkPerson(){
+  const pref = document.getElementById('prefecture').value;
+  const hobby = document.getElementById('hobby').value;
+  const job = document.getElementById('job').value;
+  const hair = document.getElementById('hair').value;
+  const school = document.getElementById('school').value;
+  const resultsDiv = document.getElementById('results');
+  const errorDiv = document.getElementById('error-message');
+  resultsDiv.innerHTML=''; 
+  errorDiv.innerHTML='';
+
+  if(!pref || !hobby || !job || !hair || !school){
+    errorDiv.textContent = "すべての項目を入力してください。";
+    return;
+  }
+
+  const filtered = people.filter(p=>{
+    return p.prefecture===pref
+      && p.hobby===hobby
+      && p.job===job
+      && p.hair===hair
+      && p.school===school;
+  });
+  
+  if(filtered.length>15){
+    errorDiv.textContent="検索結果が多すぎます。条件を絞ってください。";
+    return;
+  }
+
+  if(filtered.length===0){
+    errorDiv.textContent="検索結果がありません。条件を変更してください。";
+    return;
+  }
+
+  filtered.forEach(p=>{
+    const card = document.createElement('div');
+    card.className='result-card';
+    card.innerHTML=`<strong>${p.name}</strong>（${p.prefecture}・${p.hair}髪）`;
+    card.onclick = ()=>showModal(p);
+    resultsDiv.appendChild(card);
+  });
+
+  if(filtered.length===1){
+    resultsDiv.firstChild.classList.add('single-result');
+  }
+}
+
+const modal = document.getElementById('modal');
+const modalBody = document.getElementById('modal-body');
+function showModal(person){
+  modalBody.innerHTML=`
+    <div class="modal-item"><strong>名前:</strong> ${person.name}</div>
+    <div class="modal-item"><strong>都道府県:</strong> ${person.prefecture}</div>
+    <div class="modal-item"><strong>趣味:</strong> ${person.hobby}</div>
+    <div class="modal-item"><strong>職業:</strong> ${person.job}</div>
+    <div class="modal-item"><strong>頭髪の色:</strong> ${person.hair}</div>
+    <div class="modal-item"><strong>出身小学校:</strong> ${person.school}</div>
+  `;
+  modal.style.display='flex';
+}
+function closeModal(){ modal.style.display='none'; }
+window.onclick = function(e){ if(e.target==modal) closeModal(); }
+</script>
+</body>
+</html>
